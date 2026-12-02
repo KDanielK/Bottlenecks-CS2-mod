@@ -48,7 +48,7 @@ For crashes, `Player.log` in the folder above helps as well.
 ## Building from source
 
 Requirements:
-- Cities: Skylines II (developed against game version 1.6.2)
+- Cities: Skylines II (developed against game version 1.7.0)
 - The Cities: Skylines II modding toolchain, installed from the game's options. It sets the `CSII_*` environment variables the project uses.
 - .NET SDK
 

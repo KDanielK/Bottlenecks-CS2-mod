@@ -48,6 +48,9 @@ namespace Bottlenecks
             // MainLoop also runs while the game is paused (e.g. with the options open), so the reset button acts at once.
             updateSystem.UpdateAt<CargoQueueTestSystem>(SystemUpdatePhase.MainLoop);
             updateSystem.UpdateAt<CargoStationOverloadSystem>(SystemUpdatePhase.GameSimulation);
+
+            // Info panel sections are updated by the info panel itself; creating it registers it there.
+            updateSystem.World.GetOrCreateSystemManaged<CargoQueueSection>();
         }
 
         public void OnDispose()

@@ -16,3 +16,7 @@ Bottlenecks/Library/
 
 # Local working notes for Claude Code (never published)
 CLAUDE.md
+
+# Info panel UI: dependencies, game type definitions (copied from the local install)
+UI/node_modules/
+UI/types/

@@ -4,7 +4,7 @@
 	<!--Name of the mod to display to players-->
 	<DisplayName Value="Bottlenecks" />
 	<!--Short description of the mod-->
-	<ShortDescription Value="Find deadlocked trains and manage despawning, spot overloaded cargo stations, move bulk cargo onto your cargo lines, and get a jammed supply chain and post service running again." />
+	<ShortDescription Value="Find deadlocked trains and manage despawning, spot overloaded cargo stations and see what their trucks are queued for, move bulk cargo onto your cargo lines, and get a jammed supply chain and post service running again." />
 	<!--Long description of the mod. Single line or multi line. Supports minimal markdown subset-->
 	<!--LongDescription Value="This is a long description" /-->
 	<LongDescription>
@@ -12,11 +12,11 @@
 
 Cities: Skylines II hides some of its worst logistics problems. Trains that block each other are quietly removed. Cargo stations can build up enormous backlogs that stall your supply chain, and even take your post service down with them. There is no warning; things just stop working.
 
-**Bottlenecks makes these problems visible and helps you fix them.** It finds deadlocked trains and lets you decide what happens next: hold them on the track while you repair the layout, pause the game the moment a deadlock forms, or let the game despawn them and mark the spot. It also flags overloaded cargo stations and can clear a jammed cargo network with one click.
+**Bottlenecks makes these problems visible and helps you fix them.** It finds deadlocked trains and lets you decide what happens next: hold them on the track while you repair the layout, pause the game the moment a deadlock forms, or let the game despawn them and mark the spot. It also flags overloaded cargo stations, shows what is in each station's truck queue, and can clear a jammed cargo network with one click.
 
 ## Does it change the game? Is it safe to remove?
 
-**Bottlenecks does not change how the game plans routes.** Pathfinding, route costs, signals and the way vehicles choose their way all stay vanilla. Most of the mod only watches and shows icons and notifications.
+**Bottlenecks does not change how the game plans routes.** Pathfinding, route costs, signals and the way vehicles choose their way all stay vanilla. Most of the mod only watches and shows icons, notifications and info panel details.
 
 Only these parts change what happens in your city, and each one is your choice:
 
@@ -43,7 +43,7 @@ Cargo stations, harbors and cargo airports move goods on to their customers with
 - **Stock piles up** far beyond the station's capacity, because nothing can be trucked onwards.
 - **Your post service stops.** Mail to and from the outside world is routed through cargo stations. When those are jammed, post offices fill up with unsorted mail, receive nothing to deliver, and their vans stay parked, while your sorting facilities sit idle.
 
-The cargo station icons show this as it builds up, and **Reset cargo transfers** clears it. In our test city a single reset cleared over 370,000 queued truck trips. The post service was running normally again about 15 minutes later, companies bought from the stations again, more cargo moved by rail, and the game ran noticeably smoother.
+The cargo station icons show this as it builds up, and the station's info panel shows what is in its truck queue: where the trucks are going, which products they carry, and what waiting buyers want. **Reset cargo transfers** clears a runaway backlog. In our test city a single reset cleared over 370,000 queued truck trips. The post service was running normally again about 15 minutes later, companies bought from the stations again, more cargo moved by rail, and the game ran noticeably smoother.
 
 ## Free up your station trucks: bulk freight optimisation
 
@@ -55,15 +55,26 @@ It is off by default. Turn it on under Options - Bottlenecks, or say yes when th
 
 ## What you will see
 
+### Trains
+
 - **Green icon - queue.** A train has been waiting more than about 90 seconds for a busy station platform. Usually fine, but a sign the station is close to capacity.
 - **Orange icon - blocked.** A train has been held at a signal, junction or crossing for more than about 45 seconds and is not just waiting for a platform. Often the first sign of a layout problem.
 - **Red icon - deadlock.** Trains are blocking each other and none of them can move. With holding enabled, they stay in place with this icon until you fix the track.
+
+Train icons follow the train and disappear by themselves once it moves again.
+
+### Cargo stations, harbors and cargo airports
+
 - **Blue icon - cargo not selling.** A cargo station, harbor or cargo airport has had 10 or more truck trips queued for a while, so companies buy elsewhere (often by importing). Not critical and common at busy stations. Hover the icon for the details.
 - **Orange icon - cargo overloaded.** A cargo station, harbor or cargo airport whose truck queue is several rounds long and falling behind. Hover the icon for the details.
 - **Red icon - cargo backlogged.** A cargo station, harbor or cargo airport with a runaway truck backlog that stops selling and delays mail to and from the outside. Hover the icon to see how to clear it.
-- **Notification card.** A card appears when a deadlock is detected or a cargo station becomes backlogged. Click it to move the camera straight to the spot.
+- **Truck queue in the info panel.** Select any cargo station, harbor or cargo airport to see its truck queue: how many trips are queued and how many that is per truck, where the trucks are going (warehouses, exports, other cargo stations, companies, mail), which products are in the queue, and which products companies are waiting to collect. Products that are out of stock, or not stored at the station, are marked.
 
-Icons follow the train and disappear by themselves once it moves again. Cargo icons stay on the station until its truck queue clears.
+Cargo icons stay on the station until its truck queue clears.
+
+### Notifications
+
+- **Notification card.** A card appears when a deadlock is detected or a cargo station becomes backlogged. Click it to move the camera straight to the spot.
 
 ## Settings
 
@@ -80,6 +91,8 @@ Find them under **Options - Bottlenecks**.
 - **Show cargo station icons** (on by default)
   - Shows a blue, orange or red icon on a cargo station, harbor or cargo airport whose truck queue is too long.
   - Hover the icon to read what each colour means.
+- **Show truck queue details** (on by default)
+  - Adds the "Truck queue" section to the info panel of cargo stations, harbors and cargo airports.
 - **Bulk freight optimisation** (off by default)
   - Cargo between two cargo stations, harbors or cargo airports goes by the cargo line that connects them (train, ship or airplane) instead of by truck.
   - Frees up the stations' trucks for companies, warehouses and container yards.
@@ -106,12 +119,13 @@ Find them under **Options - Bottlenecks**.
 	<Screenshot Value="Properties/Screenshots/02-cargo-station-backlogged.png" />
 	<Screenshot Value="Properties/Screenshots/03-deadlock-notification.png" />
 	<Screenshot Value="Properties/Screenshots/04-settings.png" />
+	<Screenshot Value="Properties/Screenshots/05-truck-queue.png" />
 	<!--Tag, can be set multiple times-->
 	<Tag Value="Code Mod" />
 	<!--Link to the forum post where the mod can be discussed-->
 	<ForumLink Value="https://forum.paradoxplaza.com/forum/threads/bottlenecks-a-cs2-mod-for-jammed-rail-and-cargo-networks-fixes-issues-with-post-services.1945897/" />
 	<!--Version of the mod-->
-	<ModVersion Value="1.1.2" />
+	<ModVersion Value="1.2.0" />
 	<!--Recommended version of the base game to use the mod-->
 	<GameVersion Value="1.7.*" />
 	<!--Dependency for the mod, can be set multiple times-->
@@ -120,9 +134,9 @@ Find them under **Options - Bottlenecks**.
 	<RequiredDLC Value="" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 	<ChangeLog>
-- Fix: bulk freight optimisation missed some planned routes, including the last part of routes ending at a cargo station, harbor or cargo airport, so some of that cargo still went by truck.
-- Fix: routes that combined a truck trip with part of a cargo line could book an extra transfer.
-- After updating, "Reset cargo transfers" re-plans trips that were already booked by truck.
+- New: "Truck queue" section in the info panel of cargo stations, harbors and cargo airports. It shows how many trips are queued and how many that is per truck, where the trucks are going (warehouses, exports, other cargo stations, companies, mail), which products are in the queue, and which products companies are waiting to collect. Products that are out of stock, or not stored at the station, are marked.
+- New setting: "Show truck queue details" (on by default).
+- Compatible with game version 1.7.
 	</ChangeLog>
 	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 	<ExternalLink Type="github" Url="https://github.com/KDanielK/Bottlenecks-CS2-mod" />

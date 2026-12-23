@@ -25,6 +25,16 @@
 		<Delete Files="@(DeployedDebugFiles)" />
 	</Target>
 
+	<!--The info panel UI (UI/, webpack): builds Bottlenecks.mjs and Bottlenecks.css into the deploy folder,
+	so deploy and publish both ship it. Needs Node.js.-->
+	<PropertyGroup>
+		<ModUIDir>$(MSBuildProjectDirectory)\..\UI</ModUIDir>
+	</PropertyGroup>
+	<Target Name="BuildModUI" AfterTargets="DeployWIP" Condition="'$(NeedBuild)'">
+		<Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(ModUIDir)" Condition="!Exists('$(ModUIDir)\node_modules')" />
+		<Exec Command="npm run build" WorkingDirectory="$(ModUIDir)" EnvironmentVariables="BOTTLENECKS_UI_OUT=$(DeployDir)" />
+	</Target>
+
 	<ItemGroup>
 		<Reference Include="Game">
 			<Private>false</Private>

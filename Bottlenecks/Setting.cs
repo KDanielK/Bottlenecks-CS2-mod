@@ -33,6 +33,9 @@ namespace Bottlenecks
         public bool ShowCargoStationIcons { get; set; } = true;
 
         [SettingsUISection(kSection, kCargoGroup)]
+        public bool ShowCargoQueueDetails { get; set; } = true;
+
+        [SettingsUISection(kSection, kCargoGroup)]
         public bool BulkFreightOptimisation { get; set; } = false;
 
         // Recover from a cargo backlog: write-only button property, not saved.
@@ -50,6 +53,7 @@ namespace Bottlenecks
             PauseOnDeadlock = false;
             ShowNotifications = true;
             ShowCargoStationIcons = true;
+            ShowCargoQueueDetails = true;
             BulkFreightOptimisation = false;
         }
     }
@@ -84,6 +88,8 @@ namespace Bottlenecks
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.ShowCargoStationIcons)), "Show cargo station icons" },
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.ShowCargoStationIcons)), "Show an icon on cargo stations, harbors and cargo airports whose truck queue is too long: blue when it has stopped selling to companies for a while, orange when it is falling behind, red when it has a runaway backlog." },
 
+                { m_Setting.GetOptionLabelLocaleID(nameof(Setting.ShowCargoQueueDetails)), "Show truck queue details" },
+                { m_Setting.GetOptionDescLocaleID(nameof(Setting.ShowCargoQueueDetails)), "Adds a 'Truck queue' section to the info panel of cargo stations, harbors and cargo airports: where the queued truck trips go (warehouses, exports, other stations, mail), which products they carry, and which companies are waiting to buy from the station, with the products that are out of stock." },
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.BulkFreightOptimisation)), "Bulk freight optimisation" },
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.BulkFreightOptimisation)), "Frees up the trucks at your cargo stations, harbors and cargo airports. These stations pass large amounts of bulk cargo to each other, and the game often sends it by truck, even between stations that one of your cargo lines connects. Their trucks then spend their time driving goods alongside your tracks and shipping lanes, and the truck queues grow. With this on, cargo between two stations goes by the cargo line that connects them (train, ship or airplane). The trucks are then free for the trips only they can make: to and from companies, warehouses and container yards. Shorter truck queues help stations keep selling to companies and keep mail moving. Applies to newly planned transfers; 'Reset cargo transfers' re-plans an existing backlog right away. Make sure busy lines have enough vehicles." },
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.ResetCargoTransfers)), "Reset cargo transfers" },
@@ -93,6 +99,32 @@ namespace Bottlenecks
                 { "Bottlenecks.BulkFreightTip.TurnOn", "Turn it on" },
                 { "Bottlenecks.BulkFreightTip.NotNow", "Not now" },
                 { m_Setting.GetOptionWarningLocaleID(nameof(Setting.ResetCargoTransfers)), "Reset all cargo transfers? Queued truck trips and pending transfer requests are cleared, and goods in queued trips are lost. Make sure you have a backup save." },
+
+                { "Bottlenecks.CargoQueue.TITLE", "Truck queue" },
+                { "Bottlenecks.CargoQueue.TITLE_TOOLTIP", "Truck trips this station's own trucks still have to drive, served in order. Companies that buy here send their own trucks; they are listed under 'Buyers waiting'." },
+                { "Bottlenecks.CargoQueue.QUEUED", "Queued trips" },
+                { "Bottlenecks.CargoQueue.PER_TRUCK", "{COUNT} per truck" },
+                { "Bottlenecks.CargoQueue.NOT_SELLING", "Not selling: {LIMIT} or more trips queued, so companies buy elsewhere" },
+                { "Bottlenecks.CargoQueue.EMPTY", "No trips queued" },
+                { "Bottlenecks.CargoQueue.DESTINATIONS", "Trucks drive to" },
+                { "Bottlenecks.CargoQueue.DEST_warehouses", "Warehouses" },
+                { "Bottlenecks.CargoQueue.DEST_exports", "Exports (outside connections)" },
+                { "Bottlenecks.CargoQueue.DEST_stations", "Other cargo stations" },
+                { "Bottlenecks.CargoQueue.DEST_companies", "Companies" },
+                { "Bottlenecks.CargoQueue.DEST_mail", "Mail" },
+                { "Bottlenecks.CargoQueue.DEST_other", "Other" },
+                { "Bottlenecks.CargoQueue.PRODUCTS", "Products in the queue" },
+                { "Bottlenecks.CargoQueue.TRIPS", "{COUNT} trips" },
+                { "Bottlenecks.CargoQueue.TRIP_ONE", "1 trip" },
+                { "Bottlenecks.CargoQueue.EXPORTS", "{COUNT} export" },
+                { "Bottlenecks.CargoQueue.OUT_OF_STOCK", "Out of stock" },
+                { "Bottlenecks.CargoQueue.MORE_PRODUCTS", "+{COUNT} more products" },
+                { "Bottlenecks.CargoQueue.BUYERS", "Buyers waiting" },
+                { "Bottlenecks.CargoQueue.BUYERS_TOOLTIP", "Companies that have bought from this station and are waiting for their own truck to collect the goods." },
+                { "Bottlenecks.CargoQueue.NO_BUYERS", "None" },
+                { "Bottlenecks.CargoQueue.BUYER_COUNT", "{COUNT} buyers" },
+                { "Bottlenecks.CargoQueue.BUYER_ONE", "1 buyer" },
+                { "Bottlenecks.CargoQueue.NOT_STORED", "Not stored here" },
 
 
                 { "Notifications.TITLE[Bottlenecks.TrainBlocked]", "Train blocked" },

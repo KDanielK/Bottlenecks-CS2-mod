@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Bottlenecks tab icon: a bottle (the "bottleneck") holding a queue of three dots, the queue motif of the mod's icons.
+       Drawn as a single silhouette: the game uses it as a mask and tints it like its own tab icons. -->
+  <path fill="#fff" fill-rule="evenodd" d="M9.5 1.5h5v2h-0.75v3.2c0 1.4 5.25 2.3 5.25 5.8v8a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2v-8c0-3.5 5.25-4.4 5.25-5.8V3.5H9.5z
+    M7 16.75a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z
+    M10.5 16.75a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z
+    M14 16.75a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z"/>
+</svg>

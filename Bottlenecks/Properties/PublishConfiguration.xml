@@ -12,7 +12,7 @@
 
 Cities: Skylines II hides some of its worst logistics problems. Trains that block each other are quietly removed. Cargo stations can build up enormous backlogs that stall your supply chain, and even take your post service down with them. There is no warning; things just stop working.
 
-**Bottlenecks makes these problems visible and helps you fix them.** It finds deadlocked trains and lets you decide what happens next: hold them on the track while you repair the layout, pause the game the moment a deadlock forms, or let the game despawn them and mark the spot. It also flags overloaded cargo stations, shows what is in each station's truck queue, and can clear a jammed cargo network with one click.
+**Bottlenecks makes these problems visible and helps you fix them.** It finds deadlocked trains and lets you decide what happens next: hold them on the track while you repair the layout, pause the game the moment a deadlock forms, or let the game despawn them and mark the spot. It also flags overloaded cargo stations, shows what each station's trucks are doing and why its truck queue waits, and can clear a jammed cargo network with one click.
 
 ## Does it change the game? Is it safe to remove?
 
@@ -43,7 +43,7 @@ Cargo stations, harbors and cargo airports move goods on to their customers with
 - **Stock piles up** far beyond the station's capacity, because nothing can be trucked onwards.
 - **Your post service stops.** Mail to and from the outside world is routed through cargo stations. When those are jammed, post offices fill up with unsorted mail, receive nothing to deliver, and their vans stay parked, while your sorting facilities sit idle.
 
-The cargo station icons show this as it builds up, and the station's info panel shows what is in its truck queue: where the trucks are going, which products they carry, and what waiting buyers want. **Reset cargo transfers** clears a runaway backlog. In our test city a single reset cleared over 370,000 queued truck trips. The post service was running normally again about 15 minutes later, companies bought from the stations again, more cargo moved by rail, and the game ran noticeably smoother.
+The cargo station icons show this as it builds up, and the station's Bottlenecks tab shows what its trucks are doing, what is waiting in its truck queue and why, and what waiting buyers want. **Reset cargo transfers** clears a runaway backlog. In our test city a single reset cleared over 370,000 queued truck trips. The post service was running normally again about 15 minutes later, companies bought from the stations again, more cargo moved by rail, and the game ran noticeably smoother.
 
 ## Free up your station trucks: bulk freight optimisation
 
@@ -68,7 +68,13 @@ Train icons follow the train and disappear by themselves once it moves again.
 - **Blue icon - cargo not selling.** A cargo station, harbor or cargo airport has had 10 or more truck trips queued for a while, so companies buy elsewhere (often by importing). Not critical and common at busy stations. Hover the icon for the details.
 - **Orange icon - cargo overloaded.** A cargo station, harbor or cargo airport whose truck queue is several rounds long and falling behind. Hover the icon for the details.
 - **Red icon - cargo backlogged.** A cargo station, harbor or cargo airport with a runaway truck backlog that stops selling and delays mail to and from the outside. Hover the icon to see how to clear it.
-- **Truck queue in the info panel.** Select any cargo station, harbor or cargo airport to see its truck queue: how many trips are queued and how many that is per truck, where the trucks are going (warehouses, exports, other cargo stations, companies, mail), which products are in the queue, and which products companies are waiting to collect. Products that are out of stock, or not stored at the station, are marked.
+- **Bottlenecks tab in the info panel.** Select any cargo station, harbor or cargo airport and open the Bottlenecks tab (the bottle icon) to see what is happening now and what comes next:
+  - **Station vehicles in use:** how many of the station's own trucks are out, where they are driving (warehouses, exports, other cargo stations, companies, mail, or back to the station) and what they carry.
+  - **Station truck queue:** the trips waiting for one of those trucks, where they will go and which products they carry, with products that are out of stock marked.
+  - **Why the queue is waiting:** for example "all 16 available vehicles are out", or that the building's efficiency limits how many vehicles it can run, with the main causes (such as not enough employees).
+  - **Buyers waiting:** companies that will collect goods here with their own vehicles, and what they want, with products that are out of stock or not stored at the station marked.
+
+Every row in the tab has a hover text that explains what it counts.
 
 Cargo icons stay on the station until its truck queue clears.
 
@@ -92,7 +98,7 @@ Find them under **Options - Bottlenecks**.
   - Shows a blue, orange or red icon on a cargo station, harbor or cargo airport whose truck queue is too long.
   - Hover the icon to read what each colour means.
 - **Show truck queue details** (on by default)
-  - Adds the "Truck queue" section to the info panel of cargo stations, harbors and cargo airports.
+  - Adds the Bottlenecks tab to the info panel of cargo stations, harbors and cargo airports.
 - **Bulk freight optimisation** (off by default)
   - Cargo between two cargo stations, harbors or cargo airports goes by the cargo line that connects them (train, ship or airplane) instead of by truck.
   - Frees up the stations' trucks for companies, warehouses and container yards.
@@ -119,13 +125,14 @@ Find them under **Options - Bottlenecks**.
 	<Screenshot Value="Properties/Screenshots/02-cargo-station-backlogged.png" />
 	<Screenshot Value="Properties/Screenshots/03-deadlock-notification.png" />
 	<Screenshot Value="Properties/Screenshots/04-settings.png" />
-	<Screenshot Value="Properties/Screenshots/05-truck-queue.png" />
+	<Screenshot Value="Properties/Screenshots/05-station-vehicles-in-use.png" />
+	<Screenshot Value="Properties/Screenshots/06-station-truck-queue.png" />
 	<!--Tag, can be set multiple times-->
 	<Tag Value="Code Mod" />
 	<!--Link to the forum post where the mod can be discussed-->
 	<ForumLink Value="https://forum.paradoxplaza.com/forum/threads/bottlenecks-a-cs2-mod-for-jammed-rail-and-cargo-networks-fixes-issues-with-post-services.1945897/" />
 	<!--Version of the mod-->
-	<ModVersion Value="1.2.0" />
+	<ModVersion Value="1.3.0" />
 	<!--Recommended version of the base game to use the mod-->
 	<GameVersion Value="1.7.*" />
 	<!--Dependency for the mod, can be set multiple times-->
@@ -134,9 +141,12 @@ Find them under **Options - Bottlenecks**.
 	<RequiredDLC Value="" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 	<ChangeLog>
-- New: "Truck queue" section in the info panel of cargo stations, harbors and cargo airports. It shows how many trips are queued and how many that is per truck, where the trucks are going (warehouses, exports, other cargo stations, companies, mail), which products are in the queue, and which products companies are waiting to collect. Products that are out of stock, or not stored at the station, are marked.
-- New setting: "Show truck queue details" (on by default).
-- Compatible with game version 1.7.
+- New: the cargo station details move to their own Bottlenecks tab in the info panel (the bottle icon).
+- New: "Station vehicles in use" shows where the station's own trucks are driving right now and what they carry, including trucks returning to the station.
+- New: the truck queue now says why it is waiting: all available vehicles are out, or the building's efficiency limits how many vehicles it can run, with the main causes.
+- All destinations are always listed, also at 0%, and every row has a hover text that explains what it counts.
+- "Buyers waiting" now makes clear that buyers collect with their own vehicles, not the station's.
+- Fix: "1 buyer" and "1 trip" instead of "1 buyers" and "1 trips".
 	</ChangeLog>
 	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 	<ExternalLink Type="github" Url="https://github.com/KDanielK/Bottlenecks-CS2-mod" />

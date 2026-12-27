@@ -2,3 +2,46 @@
 .warning {
   color: #f29d1f;
 }
+
+// Inbound product table: fixed-width number columns on the right of a vanilla info row.
+.columns {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+.column {
+  width: 5.5em;
+  padding-left: 0.5em;
+  text-align: right;
+}
+
+// Column titles use the game's truck state names, which can be long ("Transporting"): smaller, not uppercase.
+.header {
+  font-size: 0.8em;
+  width: 7em; // 0.8 x (7 + 0.5 padding) = the 6em of a number column
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.breakdownTitle {
+  font-weight: bold;
+  margin-bottom: 0.25em;
+}
+
+.zero {
+  opacity: 0.4;
+}
+
+// "+N more products" / "Show fewer": clickable.
+.more {
+  cursor: pointer;
+  opacity: 0.75;
+  text-decoration: underline;
+}
+
+.more:hover {
+  opacity: 1;
+}

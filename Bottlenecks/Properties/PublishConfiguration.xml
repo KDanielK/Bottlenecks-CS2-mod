@@ -43,7 +43,7 @@ Cargo stations, harbors and cargo airports move goods on to their customers with
 - **Stock piles up** far beyond the station's capacity, because nothing can be trucked onwards.
 - **Your post service stops.** Mail to and from the outside world is routed through cargo stations. When those are jammed, post offices fill up with unsorted mail, receive nothing to deliver, and their vans stay parked, while your sorting facilities sit idle.
 
-The cargo station icons show this as it builds up, and the station's Bottlenecks tab shows what its trucks are doing, what is waiting in its truck queue and why, and what waiting buyers want. **Reset cargo transfers** clears a runaway backlog. In our test city a single reset cleared over 370,000 queued truck trips. The post service was running normally again about 15 minutes later, companies bought from the stations again, more cargo moved by rail, and the game ran noticeably smoother.
+The cargo station icons show this as it builds up, and the station's Bottlenecks tab shows what its trucks are doing, what is waiting in its truck queue and why, and which trucks are on their way to buy or bring goods in. **Reset cargo transfers** clears a runaway backlog. In our test city a single reset cleared over 370,000 queued truck trips. The post service was running normally again about 15 minutes later, companies bought from the stations again, more cargo moved by rail, and the game ran noticeably smoother.
 
 ## Free up your station trucks: bulk freight optimisation
 
@@ -72,7 +72,7 @@ Train icons follow the train and disappear by themselves once it moves again.
   - **Station vehicles in use:** how many of the station's own trucks are out, where they are driving (warehouses, exports, other cargo stations, companies, mail, or back to the station) and what they carry.
   - **Station truck queue:** the trips waiting for one of those trucks, where they will go and which products they carry, with products that are out of stock marked.
   - **Why the queue is waiting:** for example "all 16 available vehicles are out", or that the building's efficiency limits how many vehicles it can run, with the main causes (such as not enough employees).
-  - **Buyers waiting:** companies that will collect goods here with their own vehicles, and what they want, with products that are out of stock or not stored at the station marked.
+  - **Inbound trucks:** other trucks driving to the station right now, per product, in three columns named like the truck states in the game: **Buying** (buyers coming to pick up goods, marked when the station is out of stock), **Transporting** (goods brought in from warehouses, other cargo stations, companies and post facilities) and **Importing** (goods from outside connections). Hover a number to see whose trucks they are.
 
 Every row in the tab has a hover text that explains what it counts.
 
@@ -126,13 +126,13 @@ Find them under **Options - Bottlenecks**.
 	<Screenshot Value="Properties/Screenshots/03-deadlock-notification.png" />
 	<Screenshot Value="Properties/Screenshots/04-settings.png" />
 	<Screenshot Value="Properties/Screenshots/05-station-vehicles-in-use.png" />
-	<Screenshot Value="Properties/Screenshots/06-station-truck-queue.png" />
+	<Screenshot Value="Properties/Screenshots/06-inbound-trucks.png" />
 	<!--Tag, can be set multiple times-->
 	<Tag Value="Code Mod" />
 	<!--Link to the forum post where the mod can be discussed-->
 	<ForumLink Value="https://forum.paradoxplaza.com/forum/threads/bottlenecks-a-cs2-mod-for-jammed-rail-and-cargo-networks-fixes-issues-with-post-services.1945897/" />
 	<!--Version of the mod-->
-	<ModVersion Value="1.3.0" />
+	<ModVersion Value="1.4.0" />
 	<!--Recommended version of the base game to use the mod-->
 	<GameVersion Value="1.7.*" />
 	<!--Dependency for the mod, can be set multiple times-->
@@ -141,12 +141,10 @@ Find them under **Options - Bottlenecks**.
 	<RequiredDLC Value="" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 	<ChangeLog>
-- New: the cargo station details move to their own Bottlenecks tab in the info panel (the bottle icon).
-- New: "Station vehicles in use" shows where the station's own trucks are driving right now and what they carry, including trucks returning to the station.
-- New: the truck queue now says why it is waiting: all available vehicles are out, or the building's efficiency limits how many vehicles it can run, with the main causes.
-- All destinations are always listed, also at 0%, and every row has a hover text that explains what it counts.
-- "Buyers waiting" now makes clear that buyers collect with their own vehicles, not the station's.
-- Fix: "1 buyer" and "1 trip" instead of "1 buyers" and "1 trips".
+- New: "Inbound trucks" in the Bottlenecks tab shows the trucks driving to the station right now, per product: Buying (buyers coming to pick up goods), Transporting (goods brought in, including mail) and Importing (goods from outside connections). Hover a number to see whose trucks they are.
+- It replaces "Buyers waiting", which showed purchases still waiting at the buyer, not traffic at the station.
+- Product lists show all products: click "+N more products" to expand, "Show fewer" to collapse.
+- Faster: the tab now only reads the selected station's own data, never all companies in the city.
 	</ChangeLog>
 	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 	<ExternalLink Type="github" Url="https://github.com/KDanielK/Bottlenecks-CS2-mod" />

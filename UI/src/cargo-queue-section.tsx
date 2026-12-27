@@ -1,5 +1,7 @@
 import { getModule } from "cs2/modding";
 import { useLocalization } from "cs2/l10n";
+import { Tooltip } from "cs2/ui";
+import { useState } from "react";
 import styles from "./cargo-queue-section.module.scss";
 
 // Vanilla info panel building blocks, shared with the game's own sections.
@@ -24,16 +26,19 @@ interface Product {
   inStock: boolean;
 }
 
+interface InboundProduct {
+  resource: string;
+  collect: number;
+  deliver: number;
+  import: number;
+  inStock: boolean;
+  collectFrom: Destination[];
+  deliverFrom: Destination[];
+}
+
 interface EfficiencyFactor {
   factor: string;
   value: number;
-}
-
-interface BuyerProduct {
-  resource: string;
-  buyers: number;
-  inStock: boolean;
-  stored: boolean;
 }
 
 // Written by Bottlenecks.Systems.CargoQueueSection.OnWriteProperties.
@@ -55,17 +60,57 @@ export interface CargoQueueSectionProps {
   roadDestinations: Destination[];
   roadProducts: Product[];
   otherRoadProducts: number;
-  buyers: number;
-  buyerProducts: BuyerProduct[];
-  otherBuyerProducts: number;
+  collecting: number;
+  delivering: number;
+  inboundProducts: InboundProduct[];
+  otherInboundProducts: number;
 }
 
 const KEY = "Bottlenecks.CargoQueue.";
 
+// Rows shown before "+N more products".
+const PRODUCT_ROWS = 8;
+const INBOUND_ROWS = 10;
+
 const resourceIcon = (resource: string) => `Media/Game/Resources/${resource}.svg`;
 
-export const CargoQueueSection = (props: CargoQueueSectionProps) => {
+// Lists default to empty, so data from a different mod version (e.g. a local build next to the subscribed copy)
+// can never crash the game's UI.
+const LISTS = [
+  "destinations",
+  "products",
+  "roadDestinations",
+  "roadProducts",
+  "efficiencyFactors",
+  "inboundProducts",
+] as const;
+
+export const CargoQueueSection = (raw: CargoQueueSectionProps) => {
+  const props = { ...raw } as CargoQueueSectionProps;
+  for (const key of LISTS) {
+    if (!Array.isArray(props[key])) {
+      (props as any)[key] = [];
+    }
+  }
+
   const { translate } = useLocalization();
+  // Which product lists are expanded (all rows) instead of showing the first rows and "+N more products".
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const toggle = (list: string) => setExpanded((e) => ({ ...e, [list]: !e[list] }));
+  const visibleRows = <T,>(list: string, rows: T[], limit: number) => (expanded[list] ? rows : rows.slice(0, limit));
+  // The "+N more products" / "Show fewer" row under a list, clickable.
+  const moreRow = (list: string, total: number, limit: number) =>
+    total > limit ? (
+      <InfoRow
+        left={
+          <div className={styles.more} onClick={() => toggle(list)}>
+            {expanded[list] ? t("SHOW_FEWER", "Show fewer") : t("MORE_PRODUCTS", "+{COUNT} more products", { COUNT: total - limit })}
+          </div>
+        }
+        subRow={true}
+        disableFocus={true}
+      />
+    ) : null;
   const t = (id: string, fallback: string, args?: Record<string, number | string>) => {
     let text = translate(KEY + id, fallback) ?? fallback;
     if (args) {
@@ -82,31 +127,31 @@ export const CargoQueueSection = (props: CargoQueueSectionProps) => {
   const tripsText = (n: number) => (n === 1 ? t("TRIP_ONE", "1 trip") : t("TRIPS", "{COUNT} trips", { COUNT: n }));
 
   // Every destination is listed, also at 0: a 0% is a signal too.
-  const destinationRows = (destinations: Destination[], total: number) =>
+  const destinationRows = (destinations: Destination[], total: number, prefix = "DEST_") =>
     destinations.map((d) => (
       <InfoRow
         key={d.kind}
-        left={t("DEST_" + d.kind, d.kind)}
+        left={t(prefix + d.kind, d.kind)}
         right={`${d.trips} (${percent(d.trips, total)}%)`}
-        tooltip={t("DEST_" + d.kind + "_TOOLTIP", "")}
+        tooltip={t(prefix + d.kind + "_TOOLTIP", "")}
         subRow={true}
         disableFocus={true}
       />
     ));
 
-  const productRows = (products: Product[], others: number, trucks: boolean) => (
+  const productRows = (list: string, products: Product[], trucks: boolean, markStock = !trucks) => (
     <>
-      {products.map((p) => (
+      {visibleRows(list, products, PRODUCT_ROWS).map((p) => (
         <InfoRow
           key={p.resource}
           icon={resourceIcon(p.resource)}
           left={resourceName(p.resource)}
           right={
-            <span className={trucks || p.inStock ? undefined : styles.warning}>
+            <span className={!markStock || p.inStock ? undefined : styles.warning}>
               {join([
                 trucks ? trucksText(p.trips) : tripsText(p.trips),
                 p.exports > 0 && t("EXPORTS", "{COUNT} export", { COUNT: p.exports }),
-                !trucks && !p.inStock && t("OUT_OF_STOCK", "Out of stock"),
+                markStock && !p.inStock && t("OUT_OF_STOCK", "Out of stock"),
               ])}
             </span>
           }
@@ -114,14 +159,7 @@ export const CargoQueueSection = (props: CargoQueueSectionProps) => {
           disableFocus={true}
         />
       ))}
-      {others > 0 && (
-        <InfoRow
-          left={t("MORE_PRODUCTS", "+{COUNT} more products", { COUNT: others })}
-          subRow={true}
-          subRowDimmed={true}
-          disableFocus={true}
-        />
-      )}
+      {moreRow(list, products.length, PRODUCT_ROWS)}
     </>
   );
 
@@ -174,7 +212,7 @@ export const CargoQueueSection = (props: CargoQueueSectionProps) => {
         {props.roadProducts.length > 0 && (
           <>
             <InfoRow left={t("ROAD_PRODUCTS", "Carrying")} uppercase={true} disableFocus={true} />
-            {productRows(props.roadProducts, props.otherRoadProducts, true)}
+            {productRows("road", props.roadProducts, true)}
           </>
         )}
       </InfoSection>
@@ -231,45 +269,104 @@ export const CargoQueueSection = (props: CargoQueueSectionProps) => {
         {props.products.length > 0 && (
           <>
             <InfoRow left={t("PRODUCTS", "Products in the queue")} uppercase={true} disableFocus={true} />
-            {productRows(props.products, props.otherProducts, false)}
+            {productRows("queue", props.products, false)}
           </>
         )}
       </InfoSection>
 
-      {/* Companies waiting to collect goods from this station with their own trucks. */}
+      {/* Other companies' trucks driving to this station: to collect goods, or to bring goods in. */}
       <InfoSection focusKey={undefined} disableFocus={true}>
         <InfoRow
-          left={t("BUYERS", "Buyers waiting (their own vehicles)")}
-          right={props.buyers > 0 ? props.buyers : t("NO_BUYERS", "None")}
-          tooltip={t("BUYERS_TOOLTIP", "")}
+          left={t("INBOUND_TITLE", "Inbound trucks")}
+          right={props.collecting + props.delivering}
+          tooltip={t("INBOUND_TOOLTIP", "")}
           uppercase={true}
           disableFocus={true}
         />
-        {props.buyerProducts.map((b) => (
-          <InfoRow
-            key={b.resource}
-            icon={resourceIcon(b.resource)}
-            left={resourceName(b.resource)}
-            right={
-              <span className={b.stored && b.inStock ? undefined : styles.warning}>
-                {join([
-                  b.buyers === 1 ? t("BUYER_ONE", "1 buyer") : t("BUYER_COUNT", "{COUNT} buyers", { COUNT: b.buyers }),
-                  !b.stored && t("NOT_STORED", "Not stored here"),
-                  b.stored && !b.inStock && t("OUT_OF_STOCK", "Out of stock"),
-                ])}
-              </span>
-            }
-            subRow={true}
-            disableFocus={true}
-          />
-        ))}
-        {props.otherBuyerProducts > 0 && (
-          <InfoRow
-            left={t("MORE_PRODUCTS", "+{COUNT} more products", { COUNT: props.otherBuyerProducts })}
-            subRow={true}
-            subRowDimmed={true}
-            disableFocus={true}
-          />
+        {props.collecting + props.delivering === 0 && (
+          <InfoRow left={t("INBOUND_EMPTY", "No trucks on their way here")} subRow={true} disableFocus={true} />
+        )}
+        <InfoRow
+          left={t("COLLECT_TITLE", "Coming to buy")}
+          right={props.collecting}
+          tooltip={t("COLLECT_TOOLTIP", "")}
+          uppercase={true}
+          disableFocus={true}
+        />
+        <InfoRow
+          left={t("DELIVER_TITLE", "Bringing goods in")}
+          right={props.delivering}
+          tooltip={t("DELIVER_TOOLTIP", "")}
+          uppercase={true}
+          disableFocus={true}
+        />
+        {props.inboundProducts.length > 0 && (
+          <>
+            <InfoRow
+              left={t("INBOUND_PRODUCTS", "By product")}
+              right={
+                <div className={styles.columns}>
+                  {/* The game's own truck states, so the headers match what a clicked truck shows, in every language. */}
+                  {([
+                    ["COLLECT", "Buying"],
+                    ["DELIVER", "Transporting"],
+                    ["IMPORT", "Importing"],
+                  ] as const).map(([c, state]) => (
+                    <Tooltip key={c} tooltip={t("COL_" + c + "_TOOLTIP", "")}>
+                      <div className={[styles.column, styles.header].join(" ")}>
+                        {translate(`SelectedInfoPanel.VEHICLE_STATES[${state}]`, state) ?? state}
+                      </div>
+                    </Tooltip>
+                  ))}
+                </div>
+              }
+              tooltip={t("INBOUND_PRODUCTS_TOOLTIP", "")}
+              uppercase={true}
+              noShrinkRight={true}
+              disableFocus={true}
+            />
+            {visibleRows("inbound", props.inboundProducts, INBOUND_ROWS).map((p) => {
+              const outOfStock = p.collect > 0 && !p.inStock;
+              const name = resourceName(p.resource);
+              // Hover a number: whose trucks they are.
+              const breakdown = (titleKey: string, titleFallback: string, from: Destination[] | undefined) =>
+                from && from.length > 0 ? (
+                  <div>
+                    <div className={styles.breakdownTitle}>{t(titleKey, titleFallback, { PRODUCT: name })}</div>
+                    {from.map((f) => (
+                      <div key={f.kind}>{`${t("WHO_" + f.kind, f.kind)}: ${f.trips}`}</div>
+                    ))}
+                  </div>
+                ) : undefined;
+              const cell = (n: number, tooltip?: JSX.Element, warn = false) => {
+                const content = (
+                  <div className={[styles.column, n === 0 ? styles.zero : "", warn ? styles.warning : ""].join(" ")}>
+                    {n === 0 ? "\u2013" : n}
+                  </div>
+                );
+                return tooltip && n > 0 ? <Tooltip tooltip={tooltip}>{content}</Tooltip> : content;
+              };
+              return (
+                <InfoRow
+                  key={p.resource}
+                  icon={resourceIcon(p.resource)}
+                  left={<span className={outOfStock ? styles.warning : undefined}>{name}</span>}
+                  right={
+                    <div className={styles.columns}>
+                      {cell(p.collect, breakdown("BUY_FROM", "{PRODUCT}: who is buying", p.collectFrom), outOfStock)}
+                      {cell(p.deliver, breakdown("DELIVER_FROM", "{PRODUCT}: where it comes from", p.deliverFrom))}
+                      {cell(p.import)}
+                    </div>
+                  }
+                  tooltip={outOfStock ? t("OUT_OF_STOCK", "Out of stock") : undefined}
+                  subRow={true}
+                  noShrinkRight={true}
+                  disableFocus={true}
+                />
+              );
+            })}
+            {moreRow("inbound", props.inboundProducts.length, INBOUND_ROWS)}
+          </>
         )}
       </InfoSection>
     </>

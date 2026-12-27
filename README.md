@@ -21,7 +21,7 @@ Some deadlocks are left to the game, as in vanilla: a train blocked by a parked 
 - 🔵 **Not selling:** the station's truck queue has been too long for a while, so companies buy elsewhere. Not critical.
 - 🟠 **Overloaded:** the station's trucks are falling behind.
 - 🔴 **Backlogged:** a runaway backlog that won't clear by itself. It also stops mail to and from the outside, which takes the post service down.
-- **Bottlenecks tab** in the info panel: where the station's own trucks are driving now and what they carry, what is waiting in its truck queue and why (all vehicles out, or efficiency limiting its vehicles, with the main causes), and what waiting buyers want, with out-of-stock products marked. Can be turned off in Options.
+- **Bottlenecks tab** in the info panel: where the station's own trucks are driving now and what they carry, what is waiting in its truck queue and why (all vehicles out, or efficiency limiting its vehicles, with the main causes), and the trucks driving to it per product (Buying, Transporting, Importing), with out-of-stock products marked. Can be turned off in Options.
 - **Bulk freight optimisation** (Options, off by default): cargo between two stations that one of your cargo lines connects goes by that line (train, ship or airplane) instead of by truck, which frees up the stations' trucks for companies, warehouses and container yards.
 - **Reset cargo transfers** (Options): clears a runaway backlog. Fix the cause first and save before using it, because goods in queued trips are lost.
 

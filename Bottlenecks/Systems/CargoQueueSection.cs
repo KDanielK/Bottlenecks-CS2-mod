@@ -17,14 +17,29 @@ using UnityEngine.Scripting;
 
 namespace Bottlenecks.Systems
 {
-	// Info panel section for cargo stations, harbors and cargo airports: where the station's trucks on the road
-	// are driving now, what its truck queue holds (by destination and product), and which companies are waiting
-	// to buy from it. Computed only when the
+	// Info panel section (Bottlenecks tab) for cargo stations, harbors and cargo airports: where the station's own
+	// trucks are driving now, what its truck queue holds and why it waits, and which other companies' trucks are
+	// driving to it to collect or deliver goods. It reads only the selected station's own buffers, and only when the
 	// panel refreshes while a station is selected (about every 256 frames), never in the background.
 	// The UI module renders it under the key "Bottlenecks.Systems.CargoQueueSection" (this type's full name).
 	public partial class CargoQueueSection : InfoSectionBase
 	{
-		private const int kMaxProducts = 8;
+		// Product lists are sent complete (there are fewer than 64 resources); the UI shows the first rows and
+		// expands the rest on click.
+		private const int kMaxProducts = 64;
+
+		// One product in the inbound table: trucks coming to collect it, to deliver it, and imports of it, plus who
+		// the trucks belong to (index into kSources) for the hover breakdown.
+		private sealed class InboundRow
+		{
+			public Resource Resource;
+			public int Collect;
+			public int Deliver;
+			public int Import;
+			public bool InStock;
+			public readonly int[] CollectFrom = new int[kSources.Length];
+			public readonly int[] DeliverFrom = new int[kSources.Length];
+		}
 
 		private struct ProductRow
 		{
@@ -34,20 +49,14 @@ namespace Bottlenecks.Systems
 			public bool InStock;
 		}
 
-		private struct BuyerRow
-		{
-			public Resource Resource;
-			public int Buyers;
-			public bool InStock;
-			public bool Stored;
-		}
-
 		// Where the station's trucks drive, in display order. "returning" only applies to trucks on the road.
 		private static readonly string[] kDestinations = { "warehouses", "exports", "stations", "companies", "mail", "other", "returning" };
 		private const int kWarehouses = 0, kExports = 1, kStations = 2, kCompanies = 3, kMail = 4, kOther = 5, kReturning = 6;
 		private const int kQueueDestinations = kReturning;
 
-		private EntityQuery m_CompanyTripQuery;
+		// Who an inbound truck belongs to: same classification as kDestinations, applied to the truck's owner
+		// ("imports" = outside connections, "mail" = post facilities).
+		private static readonly string[] kSources = { "warehouses", "imports", "stations", "companies", "mail", "other" };
 
 		private int m_Queued;
 		private int m_Trucks;
@@ -65,9 +74,12 @@ namespace Bottlenecks.Systems
 		private readonly int[] m_DestinationTrips = new int[kDestinations.Length];
 		private readonly List<ProductRow> m_Products = new List<ProductRow>();
 		private int m_OtherProducts;
-		private readonly List<BuyerRow> m_Buyers = new List<BuyerRow>();
-		private int m_BuyerTotal;
-		private int m_OtherBuyerProducts;
+		// Other companies' trucks driving to this station: to collect goods (buyers) or to deliver goods.
+		private const int kMaxInboundProducts = 64;
+		private int m_Collecting;
+		private int m_Delivering;
+		private readonly List<InboundRow> m_InboundProducts = new List<InboundRow>();
+		private int m_OtherInboundProducts;
 
 		protected override string group => nameof(CargoQueueSection);
 
@@ -75,11 +87,6 @@ namespace Bottlenecks.Systems
 		protected override void OnCreate()
 		{
 			base.OnCreate();
-			m_CompanyTripQuery = GetEntityQuery(
-				ComponentType.ReadOnly<CompanyData>(),
-				ComponentType.ReadOnly<TripNeeded>(),
-				ComponentType.Exclude<Deleted>(),
-				ComponentType.Exclude<Temp>());
 			m_InfoUISystem.AddMiddleSection(this);
 		}
 
@@ -98,9 +105,10 @@ namespace Bottlenecks.Systems
 			Array.Clear(m_DestinationTrips, 0, m_DestinationTrips.Length);
 			m_Products.Clear();
 			m_OtherProducts = 0;
-			m_Buyers.Clear();
-			m_BuyerTotal = 0;
-			m_OtherBuyerProducts = 0;
+			m_Collecting = 0;
+			m_Delivering = 0;
+			m_InboundProducts.Clear();
+			m_OtherInboundProducts = 0;
 		}
 
 		[Preserve]
@@ -116,7 +124,6 @@ namespace Bottlenecks.Systems
 		protected override void OnProcess()
 		{
 			Entity station = selectedEntity;
-			Resource stored = TryGetComponentWithUpgrades<StorageCompanyData>(station, selectedPrefab, out StorageCompanyData storage) ? storage.m_StoredResources : Resource.NoResource;
 			// Same rule as the game (TripNeededSystem / VehicleUtils.GetTransportCompanyAvailableVehicles): the station
 			// sends a truck only while it owns fewer vehicles than are available, and efficiency (excluding lack of
 			// resources) scales the available vehicles down. At 0 available the game clears the queue.
@@ -147,7 +154,7 @@ namespace Bottlenecks.Systems
 
 			CountRoad(station);
 			CountQueue(station);
-			CountBuyers(station);
+			CountInbound(station);
 
 			// Stock is read now: the panel writes the properties later, when the buffer may no longer be valid.
 			for (int i = 0; i < m_Products.Count; i++)
@@ -157,12 +164,9 @@ namespace Bottlenecks.Systems
 				m_Products[i] = row;
 			}
 
-			for (int i = 0; i < m_Buyers.Count; i++)
+			for (int i = 0; i < m_InboundProducts.Count; i++)
 			{
-				BuyerRow row = m_Buyers[i];
-				row.InStock = InStock(station, row.Resource);
-				row.Stored = (stored & row.Resource) != Resource.NoResource;
-				m_Buyers[i] = row;
+				m_InboundProducts[i].InStock = InStock(station, m_InboundProducts[i].Resource);
 			}
 		}
 
@@ -202,18 +206,7 @@ namespace Bottlenecks.Systems
 					continue;
 				}
 
-				// Cargo can sit on the trailers: combine the whole truck.
-				Resource cargo = truck.m_Resource;
-				if (EntityManager.TryGetBuffer(vehicle, true, out DynamicBuffer<Game.Vehicles.LayoutElement> layout))
-				{
-					for (int l = 0; l < layout.Length; l++)
-					{
-						if (EntityManager.TryGetComponent(layout[l].m_Vehicle, out Game.Vehicles.DeliveryTruck part))
-						{
-							cargo |= part.m_Resource;
-						}
-					}
-				}
+				Resource cargo = TruckCargo(vehicle, truck);
 
 				m_OnRoad++;
 				int destination;
@@ -324,52 +317,108 @@ namespace Bottlenecks.Systems
 			return EntityManager.HasComponent<CompanyData>(target) ? kCompanies : kOther;
 		}
 
-		// A company buying from the station sends its own truck: the trip waits in the buyer's queue, not the station's.
-		private void CountBuyers(Entity station)
+		// Trucks of other companies driving to this station. The game lists every delivery truck in its target's
+		// GuestVehicle buffer from creation until it delivers, so this reads only the station's own list.
+		// Buyers collecting goods have the Buying flag; all others bring goods in.
+		private void CountInbound(Entity station)
 		{
-			Dictionary<Resource, int> bought = new Dictionary<Resource, int>();
-			NativeArray<Entity> companies = m_CompanyTripQuery.ToEntityArray(Allocator.Temp);
-			try
+			if (!EntityManager.TryGetBuffer(station, true, out DynamicBuffer<Game.Vehicles.GuestVehicle> guests))
 			{
-				for (int i = 0; i < companies.Length; i++)
-				{
-					DynamicBuffer<TripNeeded> trips = EntityManager.GetBuffer<TripNeeded>(companies[i], true);
-					for (int t = 0; t < trips.Length; t++)
-					{
-						if (trips[t].m_TargetAgent != station || (trips[t].m_Purpose != Purpose.CompanyShopping && trips[t].m_Purpose != Purpose.Shopping))
-						{
-							continue;
-						}
+				return;
+			}
 
-						bought.TryGetValue(trips[t].m_Resource, out int count);
-						bought[trips[t].m_Resource] = count + 1;
-						m_BuyerTotal++;
-					}
+			Dictionary<Resource, InboundRow> products = new Dictionary<Resource, InboundRow>();
+			for (int i = 0; i < guests.Length; i++)
+			{
+				Entity vehicle = guests[i].m_Vehicle;
+				if (!EntityManager.TryGetComponent(vehicle, out Game.Vehicles.DeliveryTruck truck) ||
+					(truck.m_State & Game.Vehicles.DeliveryTruckFlags.Returning) != 0 ||
+					!EntityManager.TryGetComponent(vehicle, out Target target) || target.m_Target != station)
+				{
+					continue;
 				}
-			}
-			finally
-			{
-				companies.Dispose();
-			}
 
-			List<BuyerRow> sorted = new List<BuyerRow>();
-			foreach (KeyValuePair<Resource, int> kv in bought)
-			{
-				sorted.Add(new BuyerRow { Resource = kv.Key, Buyers = kv.Value });
-			}
-
-			sorted.Sort((a, b) => b.Buyers.CompareTo(a.Buyers));
-			for (int i = 0; i < sorted.Count; i++)
-			{
-				if (i < kMaxProducts)
+				Entity owner = EntityManager.TryGetComponent(vehicle, out Owner o) ? o.m_Owner : Entity.Null;
+				if (owner == station)
 				{
-					m_Buyers.Add(sorted[i]);
+					continue;
+				}
+
+				Resource cargo = TruckCargo(vehicle, truck);
+				bool collecting = (truck.m_State & Game.Vehicles.DeliveryTruckFlags.Buying) != 0;
+				if (collecting)
+				{
+					m_Collecting++;
 				}
 				else
 				{
-					m_OtherBuyerProducts++;
+					m_Delivering++;
+				}
+
+				int source = Destination(owner, false, false);
+				if (source == kOther && owner != Entity.Null && EntityManager.HasComponent<Game.Buildings.PostFacility>(owner))
+				{
+					source = kMail;
+				}
+
+				// Mail counts as products too (Local, Unsorted and Outgoing Mail), so it shows in the table.
+				for (int bit = 0; bit < 64; bit++)
+				{
+					Resource resource = (Resource)(1UL << bit);
+					if ((cargo & resource) == Resource.NoResource)
+					{
+						continue;
+					}
+
+					if (!products.TryGetValue(resource, out InboundRow row))
+					{
+						row = new InboundRow { Resource = resource };
+						products[resource] = row;
+					}
+
+					if (collecting)
+					{
+						row.Collect++;
+						row.CollectFrom[source]++;
+					}
+					else if (source == kExports)
+					{
+						row.Import++;
+					}
+					else
+					{
+						row.Deliver++;
+						row.DeliverFrom[source]++;
+					}
 				}
 			}
+
+			List<InboundRow> sorted = new List<InboundRow>(products.Values);
+			sorted.Sort((a, b) => (b.Collect + b.Deliver + b.Import).CompareTo(a.Collect + a.Deliver + a.Import));
+			for (int i = 0; i < sorted.Count && i < kMaxInboundProducts; i++)
+			{
+				m_InboundProducts.Add(sorted[i]);
+			}
+
+			m_OtherInboundProducts = math.max(0, sorted.Count - kMaxInboundProducts);
+		}
+
+		// Cargo can sit on the trailers: combine the whole truck.
+		private Resource TruckCargo(Entity vehicle, Game.Vehicles.DeliveryTruck truck)
+		{
+			Resource cargo = truck.m_Resource;
+			if (EntityManager.TryGetBuffer(vehicle, true, out DynamicBuffer<Game.Vehicles.LayoutElement> layout))
+			{
+				for (int l = 0; l < layout.Length; l++)
+				{
+					if (EntityManager.TryGetComponent(layout[l].m_Vehicle, out Game.Vehicles.DeliveryTruck part))
+					{
+						cargo |= part.m_Resource;
+					}
+				}
+			}
+
+			return cargo;
 		}
 
 		private static bool IsMail(Resource resource)
@@ -436,27 +485,63 @@ namespace Bottlenecks.Systems
 			writer.PropertyName("otherRoadProducts");
 			writer.Write(m_OtherRoadProducts);
 
-			writer.PropertyName("buyers");
-			writer.Write(m_BuyerTotal);
-			writer.PropertyName("buyerProducts");
-			writer.ArrayBegin(m_Buyers.Count);
-			for (int i = 0; i < m_Buyers.Count; i++)
+			writer.PropertyName("collecting");
+			writer.Write(m_Collecting);
+			writer.PropertyName("delivering");
+			writer.Write(m_Delivering);
+			writer.PropertyName("inboundProducts");
+			writer.ArrayBegin(m_InboundProducts.Count);
+			for (int i = 0; i < m_InboundProducts.Count; i++)
 			{
-				writer.TypeBegin("Bottlenecks.CargoQueueBuyer");
+				writer.TypeBegin("Bottlenecks.CargoQueueInboundProduct");
 				writer.PropertyName("resource");
-				writer.Write(Enum.GetName(typeof(Resource), m_Buyers[i].Resource));
-				writer.PropertyName("buyers");
-				writer.Write(m_Buyers[i].Buyers);
+				writer.Write(Enum.GetName(typeof(Resource), m_InboundProducts[i].Resource));
+				writer.PropertyName("collect");
+				writer.Write(m_InboundProducts[i].Collect);
+				writer.PropertyName("deliver");
+				writer.Write(m_InboundProducts[i].Deliver);
+				writer.PropertyName("import");
+				writer.Write(m_InboundProducts[i].Import);
 				writer.PropertyName("inStock");
-				writer.Write(m_Buyers[i].InStock);
-				writer.PropertyName("stored");
-				writer.Write(m_Buyers[i].Stored);
+				writer.Write(m_InboundProducts[i].InStock);
+				writer.PropertyName("collectFrom");
+				WriteSources(writer, m_InboundProducts[i].CollectFrom);
+				writer.PropertyName("deliverFrom");
+				WriteSources(writer, m_InboundProducts[i].DeliverFrom);
 				writer.TypeEnd();
 			}
 
 			writer.ArrayEnd();
-			writer.PropertyName("otherBuyerProducts");
-			writer.Write(m_OtherBuyerProducts);
+			writer.PropertyName("otherInboundProducts");
+			writer.Write(m_OtherInboundProducts);
+		}
+
+		// Who the trucks belong to, only the non-zero kinds (for the hover breakdown in the inbound table).
+		private static void WriteSources(IJsonWriter writer, int[] counts)
+		{
+			int length = 0;
+			for (int i = 0; i < counts.Length; i++)
+			{
+				length += counts[i] > 0 ? 1 : 0;
+			}
+
+			writer.ArrayBegin(length);
+			for (int i = 0; i < counts.Length; i++)
+			{
+				if (counts[i] == 0)
+				{
+					continue;
+				}
+
+				writer.TypeBegin("Bottlenecks.CargoQueueDestination");
+				writer.PropertyName("kind");
+				writer.Write(kSources[i]);
+				writer.PropertyName("trips");
+				writer.Write(counts[i]);
+				writer.TypeEnd();
+			}
+
+			writer.ArrayEnd();
 		}
 
 		private static void WriteDestinations(IJsonWriter writer, int[] counts, int length)

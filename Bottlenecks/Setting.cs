@@ -172,7 +172,7 @@ namespace Bottlenecks
                 { "Notifications.TITLE[Bottlenecks.TrainQueued]", "Train waiting for a platform" },
                 { "Notifications.DESCRIPTION[Bottlenecks.TrainQueued]", "This train has been waiting a while for a free station platform. The station may be close to capacity." },
                 { "Notifications.TITLE[Bottlenecks.TrainDespawned]", "Train deadlock" },
-                { "Notifications.DESCRIPTION[Bottlenecks.TrainDespawned]", "Trains are blocking each other here. With 'Hold deadlocked trains' on they stay until you fix the track; otherwise the game removes them." },
+                { "Notifications.DESCRIPTION[Bottlenecks.TrainDespawned]", "Trains are blocking each other here. With 'Hold deadlocked trains' on they stay until you fix the track; otherwise the game removes them. Where trains were removed, the marker stays for a while; click it to dismiss it." },
                 { "Notifications.TITLE[Bottlenecks.CargoNotSelling]", "Cargo station not selling" },
                 { "Notifications.DESCRIPTION[Bottlenecks.CargoNotSelling]", "Not critical. This station has had 10 or more truck trips queued for a while, so companies buy elsewhere for now, often by importing. This is common at busy stations. If it happens a lot, shorter truck routes, more rail connections or industry closer to the station help. Bulk freight optimisation (Options > Bottlenecks) frees up station trucks by sending cargo between connected stations by cargo line." },
                 { "Notifications.TITLE[Bottlenecks.CargoOverloaded]", "Cargo station overloaded" },

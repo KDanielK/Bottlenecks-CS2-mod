@@ -22,6 +22,7 @@ namespace Bottlenecks.Systems
 		private EntityQuery m_Query;
 		private SimulationSystem m_SimulationSystem;
 		private IconCommandSystem m_IconCommandSystem;
+		private ToolSystem m_ToolSystem;
 
 		private readonly Dictionary<Entity, uint> m_Markers = new Dictionary<Entity, uint>();
 
@@ -44,6 +45,7 @@ namespace Bottlenecks.Systems
 
 			m_SimulationSystem = World.GetOrCreateSystemManaged<SimulationSystem>();
 			m_IconCommandSystem = World.GetOrCreateSystemManaged<IconCommandSystem>();
+			m_ToolSystem = World.GetOrCreateSystemManaged<ToolSystem>();
 		}
 
 		[Preserve]
@@ -130,10 +132,13 @@ namespace Bottlenecks.Systems
 
 			if (m_Markers.Count > 0)
 			{
+				// Clicking a marker selects the track it sits on (or the building that owns that track):
+				// treat that as the player acknowledging it and dismiss the marker.
+				Entity selected = m_ToolSystem.selected;
 				List<Entity> expired = null;
 				foreach (KeyValuePair<Entity, uint> pair in m_Markers)
 				{
-					if (frame >= pair.Value || !EntityManager.Exists(pair.Key))
+					if (frame >= pair.Value || !EntityManager.Exists(pair.Key) || IsSelected(pair.Key, selected))
 					{
 						if (expired == null)
 						{
@@ -159,6 +164,33 @@ namespace Bottlenecks.Systems
 					}
 				}
 			}
+		}
+
+		private bool IsSelected(Entity owner, Entity selected)
+		{
+			if (selected == Entity.Null)
+			{
+				return false;
+			}
+
+			// Same walk up the Owner chain as the game's icon raycast, bounded for safety.
+			Entity current = owner;
+			for (int depth = 0; depth < 8 && current != Entity.Null; depth++)
+			{
+				if (current == selected)
+				{
+					return true;
+				}
+
+				if (!EntityManager.HasComponent<Owner>(current))
+				{
+					break;
+				}
+
+				current = EntityManager.GetComponentData<Owner>(current).m_Owner;
+			}
+
+			return false;
 		}
 
 		protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)

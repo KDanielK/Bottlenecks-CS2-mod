@@ -163,8 +163,14 @@ export const CargoQueueSection = (raw: CargoQueueSectionProps) => {
     </>
   );
 
+  // Stations without vehicles of their own (e.g. road-only cargo stations) never queue trips:
+  // only the inbound traffic applies to them.
+  const ownVehicles = props.trucks > 0 || props.inUse > 0 || props.queued > 0;
+
   return (
     <>
+      {ownVehicles && (
+      <>
       {/* Now: the station's trucks that are driving. */}
       <InfoSection focusKey={undefined} disableFocus={true}>
         <InfoRow
@@ -273,6 +279,8 @@ export const CargoQueueSection = (raw: CargoQueueSectionProps) => {
           </>
         )}
       </InfoSection>
+      </>
+      )}
 
       {/* Other companies' trucks driving to this station: to collect goods, or to bring goods in. */}
       <InfoSection focusKey={undefined} disableFocus={true}>

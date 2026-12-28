@@ -89,7 +89,7 @@ Find them under **Options - Bottlenecks**.
 - **Hold deadlocked trains** (on by default)
   - Deadlocked trains are kept on the track instead of being despawned.
   - Fix the layout, or remove a train yourself, to clear the deadlock.
-  - Turn it off to get the vanilla behaviour back. A red marker then shows where trains were despawned, for a few minutes.
+  - Turn it off to get the vanilla behaviour back. A red marker then shows where trains were despawned, for a while. Click the marker to dismiss it.
 - **Pause on deadlock** (off by default)
   - Pauses the game the moment a new deadlock is detected.
 - **Show notifications** (on by default)
@@ -132,7 +132,7 @@ Find them under **Options - Bottlenecks**.
 	<!--Link to the forum post where the mod can be discussed-->
 	<ForumLink Value="https://forum.paradoxplaza.com/forum/threads/bottlenecks-a-cs2-mod-for-jammed-rail-and-cargo-networks-fixes-issues-with-post-services.1945897/" />
 	<!--Version of the mod-->
-	<ModVersion Value="1.4.0" />
+	<ModVersion Value="1.4.1" />
 	<!--Recommended version of the base game to use the mod-->
 	<GameVersion Value="1.7.*" />
 	<!--Dependency for the mod, can be set multiple times-->
@@ -141,10 +141,8 @@ Find them under **Options - Bottlenecks**.
 	<RequiredDLC Value="" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 	<ChangeLog>
-- New: "Inbound trucks" in the Bottlenecks tab shows the trucks driving to the station right now, per product: Buying (buyers coming to pick up goods), Transporting (goods brought in, including mail) and Importing (goods from outside connections). Hover a number to see whose trucks they are.
-- It replaces "Buyers waiting", which showed purchases still waiting at the buyer, not traffic at the station.
-- Product lists show all products: click "+N more products" to expand, "Show fewer" to collapse.
-- Faster: the tab now only reads the selected station's own data, never all companies in the city.
+- New: click a red despawn marker to dismiss it. Markers you leave alone still disappear after a while.
+- Cargo stations without vehicles of their own (such as road-only cargo stations) now show only "Inbound trucks" in the Bottlenecks tab, since they never queue truck trips.
 	</ChangeLog>
 	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 	<ExternalLink Type="github" Url="https://github.com/KDanielK/Bottlenecks-CS2-mod" />
